@@ -29,7 +29,8 @@
     "demo:capability-gate": "node scripts/capability-gate-demo.mjs",
     "demo:fhe-verifiable-backup": "node scripts/fhe-verifiable-backup-demo.mjs",
     "demo:dependency-path": "node scripts/dependency-path-demo.mjs",
-    "demo:private-policy": "node scripts/private-policy-demo.mjs"
+    "demo:private-policy": "node scripts/private-policy-demo.mjs",
+    "demo:dependency-absence": "node scripts/dependency-absence-demo.mjs"
   },
   "dependencies": {
     "@noble/curves": "2.4.0",
