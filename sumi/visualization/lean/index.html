@@ -1,6 +1,30 @@
 <!doctype html>
 <html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; connect-src 'none'; object-src 'none'; base-uri 'none'"><title>Leanで検証するデータ出力の安全性 — Sumi</title><link rel="stylesheet" href="./overview.css"><script defer src="./policy/js/default-report.js"></script><script defer src="./policy-data.js"></script><script defer src="./agent/js/default-report.js"></script><script defer src="./overview.js"></script></head>
-<body><header><a href="../index.html">Sumi.</a><a href="../assurance.html">保証範囲と検証結果へ</a></header><main><h1>コピー・共有で、機密データを混ぜない。</h1><p class="intro">Sumiは、共有を承認したデータと機密データを分けて扱います。その設計をLeanのコードで表し、コピー・共有の結果に機密データの違いが影響しないことを証明しています。テストが個々の入力で動作を確認するのに対し、Leanはモデルの前提を満たす全入力について、この性質を検証します。</p>
-<section aria-labelledby="flow-title"><h2 id="flow-title">機密データだけを変えても、コピー・共有の結果は変わらない</h2><p>操作の内容・順序と、共有を承認したデータが同じ2つの実行を比べます。</p><div class="comparison"><div class="run"><span>実行A：機密データがAの場合</span><span>同じ操作の内容・順序 ＋ 同じ承認済みデータ</span><strong>コピー・共有されるデータは同じ</strong></div><div class="run"><span>実行B：機密データがBの場合</span><span>同じ操作の内容・順序 ＋ 同じ承認済みデータ</span><strong>コピー・共有されるデータは同じ</strong></div></div><p>コピー・共有に使うのは、共有を承認したデータです。この関係は、操作を何回繰り返しても成り立ちます。対象は、有限回で終わる操作です。</p><p class="note">図は検証済みの設計を説明しています。この画面ではLeanの検証や製品の処理は実行しません。</p></section>
-<section aria-labelledby="explore-title"><h2 id="explore-title">確認したい動作を選ぶ</h2><div class="workspace"><nav aria-label="検証した動作" id="claims"></nav><article id="detail" aria-labelledby="claim-title"><p>証明データを読み込んでいます。</p></article></div><noscript>定理の選択にはJavaScriptが必要です。下のリンクからLeanモデルと詳細グラフを確認できます。</noscript></section>
-<section class="limits"><h2>検証した範囲と、対象外の範囲</h2><p>Leanで証明したのは、操作の許可条件とデータ出力に関する11項目、エージェントの実行条件に関する5項目です。対象はLeanで記述した設計モデルです。JavaScript実装が常にこのモデルどおりに動くこと、ブラウザ・OSの安全性、暗号文から元データの違いを推測できないこと、操作時刻や処理時間からの情報漏洩は証明していません。共有を承認したデータに機密情報が残っていれば、その情報も共有されます。</p><p>表示しているのは、Lean 4.34.1で検証したコードの解析結果です。16項目の証明コードと行番号は、ビルド時に元ファイルと照合します。詳細グラフには、Leanが自動生成した定義のうち15件でコードを表示できない箇所があります。</p><div class="links"><a href="./policy/index.html">許可条件とデータ出力の依存関係</a><a href="./agent/index.html">エージェント実行条件の依存関係</a><a href="./README.md">解析結果の生成方法と制約</a></div><p class="note">この概要は外部CDNへ接続しません。詳細グラフは外部CDNを使います。</p></section></main></body></html>
+<body><header><a href="../index.html">Sumi.</a><a href="../assurance.html">保証範囲と検証結果へ</a></header><main>
+<h1>従来のルールベースは本当に安全か？</h1>
+<p class="intro">テストに全部通っても、想定していない操作で機密情報が出ないとは限りません。Sumiでは、共有に使うデータの選び方をモデルにし、「承認した内容以外がコピー・共有に混ざらない」という性質をLeanで確かめています。Leanは、数学的な証明をコンピューターで検査するための言語とツールです。</p>
+<p><strong>ここで証明しているのは設計モデルの性質です。製品全体から情報が漏れないと証明したわけではありません。</strong></p>
+<nav class="links" aria-label="読みたい説明"><a href="#everyday">非エンジニアの方へ</a><a href="#implementation">一般のエンジニアの方へ</a><a href="#crypto">暗号技術に詳しい方へ</a></nav>
+<section id="everyday" aria-labelledby="flow-title">
+<h2 id="flow-title">非エンジニアの方へ：共有される内容で考える</h2>
+<p>たとえば、学校の資料から「参加者は20人です」だけを共有するとします。手元には氏名や連絡先もありますが、共有してよいと承認したのは、この一文だけです。</p>
+<div class="comparison"><div class="run"><span>手元の機密情報：名簿A</span><span>承認した内容：参加者は20人です</span><strong>共有結果：参加者は20人です</strong></div><div class="run"><span>手元の機密情報：名簿B</span><span>承認した内容：参加者は20人です</span><strong>共有結果：参加者は20人です</strong></div></div>
+<p>手元の名簿だけが変わっても、同じ操作で同じ一文を共有するなら、共有結果は変わらない。この関係が、モデルの中で有限回の操作を何回繰り返しても成り立つことを証明しています。</p>
+<p>ただし、氏名が残った文章を共有してよいと承認すれば、その氏名も共有されます。承認する内容の確認は必要です。</p>
+<p class="note">上は架空の例です。集計の正しさを証明する例ではなく、共有する内容を分けて扱う設計の説明です。この画面では製品の処理やLeanの検証を実行しません。</p>
+</section>
+<section id="implementation" aria-labelledby="implementation-title">
+<h2 id="implementation-title">一般のエンジニアの方へ：テストと証明を分けて読む</h2>
+<p>許可条件をルールで書くだけでは、そのルールが必要な性質を満たすかは分かりません。テストも、選んだケースが通ることを確認するものです。Sumiでは、許可判定に加えて、コピー・共有にどの値を渡すかをLeanのモデルで定義しています。</p>
+<ul><li><strong>モデルの証明：</strong>公開を承認した値を <code>released</code>、秘密の値を <code>secret</code> として分けます。同じ要求と同じ <code>released</code> なら、<code>secret</code> を変えてもコピー・共有に出る値の列は変わりません。</li><li><strong>実装との照合：</strong>認可判定と出力先の選択は、それぞれ全2,560通りの条件でLeanとJavaScriptの結果を照合します。エージェントの実行判定は全32通りを照合します。</li><li><strong>残る課題：</strong>この照合は、JavaScript全体とモデルの同等性を証明するものではありません。画面の承認操作や実際の出力まで含む保証には、別の検証が必要です。</li></ul>
+<p>下の一覧で動作を選ぶと、その説明と対応する証明を読めます。コードと依存関係は、詳細を開くと表示されます。</p>
+</section>
+<section id="crypto" aria-labelledby="crypto-title">
+<h2 id="crypto-title">暗号技術に詳しい方へ：観測対象と前提を確認する</h2>
+<p>中心となる性質は、公開を許可した値を固定した上での非干渉性です。非干渉性とは、秘密の違いが観測対象の出力に影響しないことです。モデルでは <code>externalPlaintext</code> が取り出すクリップボードと共有ファイルの平文を観測対象にしています。</p>
+<p>同じ要求列と同じ承認済みの値の列を固定し、秘密と暗号文の列を変えても、観測される平文の列は一致します。承認済みの値は、明示的に公開を許可した値としてモデルへ与えます。要求列や承認済みの値自体が秘密に依存して変わる場合は、この定理だけでは扱えません。</p>
+<p>暗号文は別の型として扱っており、暗号文の識別困難性は証明していません。処理時間や出力の有無など、平文の値の列以外からの漏洩も対象外です。このLeanモデルは、ブロックチェーンやゼロ知識証明回路の安全性を証明するものではありません。</p>
+<p><a href="#Sumi.trace_plaintext_noninterference">操作列についての非干渉性の証明を読む</a> · <a href="../assurance/ASSURANCE.md">システム全体の前提と検証範囲を読む</a></p>
+</section>
+<section aria-labelledby="explore-title"><h2 id="explore-title">動作の説明から証明を確認する</h2><div class="workspace"><nav aria-label="検証した動作" id="claims"></nav><article id="detail" aria-labelledby="claim-title"><p>証明データを読み込んでいます。</p></article></div><noscript>定理の選択にはJavaScriptが必要です。下のリンクからLeanモデルと詳細グラフを確認できます。</noscript></section>
+<section class="limits"><h2>検証した範囲と、対象外の範囲</h2><p>この画面で紹介するのは、操作の許可条件とデータ出力に関する11項目、エージェントの実行条件に関する5項目の証明です。対象はLeanで記述した設計モデルです。JavaScript実装が常にこのモデルどおりに動くこと、ブラウザ・OSの安全性、暗号文から元データの違いを推測できないこと、操作時刻や処理時間からの情報漏洩は証明していません。共有を承認したデータに機密情報が残っていれば、その情報も共有されます。</p><p>表示しているのは、Lean 4.34.1で検証したコードの解析結果です。16項目の証明コードと行番号は、ビルド時に元ファイルと照合します。詳細グラフには、Leanが自動生成した定義のうち15件でコードを表示できない箇所があります。</p><div class="links"><a href="./policy/index.html">許可条件とデータ出力の依存関係</a><a href="./agent/index.html">エージェント実行条件の依存関係</a><a href="./README.md">解析結果の生成方法と制約</a></div><p class="note">この概要は外部CDNへ接続しません。詳細グラフは外部CDNを使います。</p></section></main></body></html>
