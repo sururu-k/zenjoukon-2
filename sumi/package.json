@@ -31,7 +31,8 @@
     "demo:dependency-path": "node scripts/dependency-path-demo.mjs",
     "demo:private-policy": "node scripts/private-policy-demo.mjs",
     "demo:dependency-absence": "node scripts/dependency-absence-demo.mjs",
-    "demo:private-dependency-path": "node scripts/private-dependency-path-demo.mjs"
+    "demo:private-dependency-path": "node scripts/private-dependency-path-demo.mjs",
+    "sbom:proof": "node scripts/sbom-proof.mjs"
   },
   "dependencies": {
     "@noble/curves": "2.4.0",
