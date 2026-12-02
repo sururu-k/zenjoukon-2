@@ -32,7 +32,13 @@
     "demo:private-policy": "node scripts/private-policy-demo.mjs",
     "demo:dependency-absence": "node scripts/dependency-absence-demo.mjs",
     "demo:private-dependency-path": "node scripts/private-dependency-path-demo.mjs",
-    "sbom:proof": "node scripts/sbom-proof.mjs"
+    "sbom:proof": "node scripts/sbom-proof.mjs",
+    "demo:vision": "node scripts/vision-demo.mjs",
+    "demo:agent-runtime": "node scripts/agent-runtime-demo.mjs",
+    "demo:medical": "node scripts/medical-disclosure-demo.mjs",
+    "demo:joint-purchase": "node scripts/joint-purchase-demo.mjs",
+    "demo:ai-boundary": "node scripts/ai-boundary-demo.mjs",
+    "boundary": "node scripts/ai-boundary-proxy.mjs"
   },
   "dependencies": {
     "@noble/curves": "2.4.0",
